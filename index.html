@@ -152,10 +152,10 @@ const CONFIG = {
     { nom: "Bouteille 1.5L",        lignes:["Bouteille","1.5L"],        poids: 25 },
     { nom: "6 Wings",               lignes:["6","Wings"],               poids: 8  },
     { nom: "Dessert au choix",      lignes:["Dessert","au choix"],      poids: 20 },
-    { nom: "Cheeseburger",          lignes:["Cheese-","burger"],        poids: 5  },
-    { nom: "6 Pop corn de poulet",  lignes:["6 Pop corn","de poulet"],  poids: 15 },
+    { nom: "Cheeseburger",          lignes:["Cheese","burger"],        poids: 5  },
+    { nom: "6 Pop corn de poulet",  lignes:["6","Pop corn","de poulet"],  poids: 15 },
     { nom: "Crousty Burger",        lignes:["Crousty","Burger"],        poids: 2  },
-    { nom: "3 Mozzarella sticks",   lignes:["3 Mozzarella","sticks"],   poids: 15 },
+    { nom: "3 Mozzarella sticks",   lignes:["3","Mozzarella","sticks"],   poids: 15 },
     { nom: "6 Nuggets",             lignes:["6","Nuggets"],             poids: 10 },
   ],
   // Utilisé seulement pour l'aperçu hors ligne (sans Supabase)
@@ -247,6 +247,11 @@ const ERR = {
 function drawWheel(){
   const W = wheel.width, r = W/2;
   ctx.clearRect(0,0,W,W);
+  // une seule taille de texte pour tous les gains (celle du plus long mot)
+  let fs = 42; const maxW = r*0.52;
+  ctx.font = `400 ${fs}px "Lilita One", "Arial Black", sans-serif`;
+  const widest = Math.max(...CONFIG.gains.flatMap(g=>g.lignes).map(t=>ctx.measureText(t.toUpperCase()).width));
+  if(widest > maxW) fs = Math.floor(fs*maxW/widest);
   CONFIG.gains.forEach((g,i)=>{
     const a0 = (-90 - SEG/2 + i*SEG) * Math.PI/180, a1 = a0 + SEG*Math.PI/180;
     const [bg,fg] = COLORS[i % COLORS.length];
@@ -254,12 +259,10 @@ function drawWheel(){
     ctx.fillStyle = bg; ctx.fill();
     ctx.strokeStyle = "rgba(35,31,32,.35)"; ctx.lineWidth = 3; ctx.stroke();
     ctx.save(); ctx.translate(r,r); ctx.rotate((a0+a1)/2);
-    ctx.fillStyle = fg; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-    let fs = 40; const maxW = r*0.6;
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = `400 ${fs}px "Lilita One", "Arial Black", sans-serif`;
-    const widest = Math.max(...g.lignes.map(t=>ctx.measureText(t.toUpperCase()).width));
-    if(widest > maxW){ fs = Math.floor(fs*maxW/widest); ctx.font = `400 ${fs}px "Lilita One", "Arial Black", sans-serif`; }
-    g.lignes.forEach((t,k)=>{ ctx.fillText(t.toUpperCase(), r-34, (k-(g.lignes.length-1)/2)*fs*1.05); });
+    const lh = fs*1.18, cx = r*0.64;           // toutes les lignes centrées sur le même axe
+    g.lignes.forEach((t,k)=>{ ctx.fillText(t.toUpperCase(), cx, (k-(g.lignes.length-1)/2)*lh); });
     ctx.restore();
   });
 }
