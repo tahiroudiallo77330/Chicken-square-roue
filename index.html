@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chicken Square — Roue de la Fortune</title>
+<link rel="icon" href="/logo-chicken-square.png">
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+/* Mise en page : une seule colonne façon écran de comptoir, roue au centre, fenêtres en bas d'écran */
+:root{
+  --red:#E31E24; --red-dark:#B3141A; --ink:#231F20; --ink-soft:#4A4445;
+  --paper:#FFF8F2; --card:#FFFFFF; --line:#F1D9CF; --gold:#F6B400; --ok:#1E9E5A;
+  --display:"Lilita One","Arial Black",Impact,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+header{display:flex;flex-direction:column;align-items:center;gap:6px}
+header img{width:min(230px,62vw);height:auto}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(26px,7vw,34px);line-height:1.05;margin:0;text-wrap:balance}
+h1 span{color:var(--red)}
+.intro{margin:0;color:var(--ink-soft);font-weight:600;max-width:40ch}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;font-family:var(--display);font-size:20px;letter-spacing:.04em;padding:8px 18px;border-radius:999px;transform:rotate(-2deg);box-shadow:0 4px 0 var(--red)}
+.badge small{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:0;opacity:.85}
+
+.wheel-box{position:relative;width:min(420px,100%);aspect-ratio:1;max-width:100%}
+.wheel-ring{position:absolute;inset:0;border-radius:50%;background:var(--ink);box-shadow:0 14px 30px rgba(35,31,32,.25)}
+.bulbs{position:absolute;inset:0}
+.bulb{position:absolute;width:3.2%;aspect-ratio:1;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 6px rgba(255,255,255,.9)}
+.bulb.alt{background:var(--gold);box-shadow:0 0 6px rgba(246,180,0,.9)}
+.spinning .bulb{animation:blink .35s steps(1) infinite}
+.spinning .bulb.alt{animation-delay:.175s}
+@keyframes blink{50%{opacity:.25}}
+#wheel{position:absolute;inset:5.5%;width:89%;height:89%;border-radius:50%;transition:transform 6s cubic-bezier(.12,.67,.1,1);will-change:transform}
+.hub{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:5px solid var(--ink);display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hub img{width:86%;height:auto}
+.pointer{position:absolute;left:50%;top:-3%;transform:translateX(-50%);width:13%;z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.pointer.tick{animation:tick .12s ease-out}
+@keyframes tick{50%{transform:translateX(-50%) rotate(-12deg)}}
+
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--display);font-size:24px;letter-spacing:.03em;padding:14px 46px;border-radius:999px;background:var(--red);color:#fff;box-shadow:0 6px 0 var(--red-dark);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-dark)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.key:focus-visible,.link-btn:focus-visible,.ghost:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.dark{background:var(--ink);box-shadow:0 6px 0 #000}
+.btn.small{font-size:18px;padding:12px 26px}
+.ghost{appearance:none;background:none;border:0;color:var(--ink-soft);font:700 15px var(--body);text-decoration:underline;cursor:pointer;padding:8px}
+.hint{font-size:13px;color:var(--ink-soft);margin:0}
+.next{font-weight:800;color:var(--red)}
+
+.ticket{width:100%;background:var(--card);border:2px dashed var(--red);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.ticket h2{font-family:var(--display);font-weight:400;font-size:22px;margin:0;text-align:center}
+.prize{font-family:var(--display);font-size:28px;color:var(--red);text-align:center;line-height:1.1}
+.rows{display:grid;gap:6px;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.row b{font-variant-numeric:tabular-nums;text-align:right}
+.ticket-no{align-self:center;font:900 15px var(--body);letter-spacing:.12em;background:var(--ink);color:#fff;padding:5px 14px;border-radius:8px;font-variant-numeric:tabular-nums}
+.status{align-self:center;font-weight:800;font-size:14px;padding:6px 14px;border-radius:999px;background:#FFF1CC;color:#7A5600}
+.status.ready{background:#DDF5E6;color:#14683C}
+.status.done{background:var(--ink);color:#fff}
+
+footer{font-size:13px;color:var(--ink-soft);display:flex;flex-direction:column;gap:2px;margin-top:8px}
+footer strong{font-family:var(--display);font-weight:400;font-size:18px;color:var(--ink)}
+footer a{color:var(--red);font-weight:800}
+
+/* Fenêtres */
+.overlay{position:fixed;inset:0;background:rgba(35,31,32,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0 max(0px,env(safe-area-inset-right,0px)) 0 max(0px,env(safe-area-inset-left,0px))}
+@media (min-width:600px){.overlay{align-items:center}}
+.sheet{width:100%;max-width:460px;max-height:100%;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:22px max(18px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;text-align:center;animation:up .25s ease-out}
+@media (min-width:600px){.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.sheet h2{font-family:var(--display);font-weight:400;font-size:28px;margin:0}
+.sheet p{margin:0;color:var(--ink-soft)}
+.steps{display:flex;justify-content:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.steps span{padding:4px 10px;border-radius:999px;background:var(--line);color:var(--ink-soft)}
+.steps span.on{background:var(--red);color:#fff}
+.link-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font:800 17px var(--body);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:13px 18px}
+.link-btn svg{width:22px;height:22px}
+.state-pill{align-self:center;font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;background:#FDE3E4;color:var(--red-dark)}
+.state-pill.ok{background:#DDF5E6;color:#14683C}
+.code{display:flex;justify-content:center;gap:10px}
+.code i{width:46px;height:54px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font:900 26px var(--body);font-style:normal;font-variant-numeric:tabular-nums}
+.code i.f{border-color:var(--ink)}
+.code.err i{border-color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto;width:100%}
+.key{appearance:none;border:0;background:#F6EEEA;border-radius:14px;font:900 24px var(--body);color:var(--ink);padding:13px 0;cursor:pointer}
+.key:active{background:var(--line)}
+.field{display:flex;flex-direction:column;gap:6px;text-align:left}
+.field label{font-weight:800;font-size:14px}
+.field input{font:800 20px var(--body);letter-spacing:.04em;padding:12px 14px;border:2px solid var(--line);border-radius:12px;width:100%;font-variant-numeric:tabular-nums}
+.field input:focus{outline:none;border-color:var(--ink)}
+.field small{color:var(--ink-soft);font-size:12px}
+.err-msg{color:var(--red);font-weight:800;font-size:14px;min-height:20px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion:reduce){#wheel{transition-duration:1.2s}.spinning .bulb{animation:none}.sheet{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <img src="/logo-chicken-square.svg" alt="Chicken Square">
+    <h1>La Roue de la Fortune <span>Chicken Square</span></h1>
+  </header>
+  <p class="intro">Bienvenue ! Laisse-nous un avis Google, montre-le au caissier, puis lance la roue. Ton gain se récupère tout de suite au comptoir.</p>
+  <div class="badge">100% GAGNANT <small>· un lot à chaque lancer</small></div>
+
+  <div class="wheel-box" id="wheelBox">
+    <div class="wheel-ring"></div>
+    <div class="bulbs" id="bulbs"></div>
+    <canvas id="wheel" width="800" height="800" aria-label="Roue des gains"></canvas>
+    <div class="hub"><img src="/logo-chicken-square.svg" alt=""></div>
+    <svg class="pointer" id="pointer" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 68 4 14A26 26 0 0 1 56 14Z" fill="#E31E24" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="30" cy="22" r="8" fill="#fff"/></svg>
+  </div>
+
+  <button class="btn" id="spinBtn" type="button">LANCER</button>
+  <p class="hint" id="cooldownHint" hidden></p>
+  <button class="ghost" type="button" id="findBtn">Déjà joué ? Retrouve ton gain avec ton numéro</button>
+
+  <section class="ticket" id="ticket" hidden aria-live="polite"></section>
+
+  <footer>
+    <strong>Chicken Square</strong>
+    <span>Merci pour ton avis !</span>
+    <a href="https://share.google/4QgZg9Q4RqTiyASMt" target="_blank" rel="noopener">Voir notre fiche Google</a>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<canvas class="confetti" id="confetti" hidden></canvas>
+
+<script>
+/* ====== CONFIGURATION ======
+   Les gains, les chances (poids), le code caissier et les durées sont gérés dans Supabase
+   (table fidelite.wheels, ligne shop = "chickensquare"). L'ordre des gains ici doit être
+   le même que dans Supabase : il sert seulement à dessiner la roue. */
+const CONFIG = {
+  shop: "chickensquare",
+  lienAvis: "https://share.google/4QgZg9Q4RqTiyASMt",
+  supabaseUrl: "https://rmjofwuvfeehbhltrewm.supabase.co",
+  supabaseKey: "sb_publishable_3tqhF38QbkBzqGMxGAdaKQ_1H7ulv-e",
+  longueurCode: 4,
+  gains: [
+    { nom: "Bouteille 1.5L",        lignes:["Bouteille","1.5L"],        poids: 25 },
+    { nom: "6 Wings",               lignes:["6","Wings"],               poids: 8  },
+    { nom: "Dessert au choix",      lignes:["Dessert","au choix"],      poids: 20 },
+    { nom: "Cheeseburger",          lignes:["Cheese-","burger"],        poids: 5  },
+    { nom: "6 Pop corn de poulet",  lignes:["6 Pop corn","de poulet"],  poids: 15 },
+    { nom: "Crousty Burger",        lignes:["Crousty","Burger"],        poids: 2  },
+    { nom: "3 Mozzarella sticks",   lignes:["3 Mozzarella","sticks"],   poids: 15 },
+    { nom: "6 Nuggets",             lignes:["6","Nuggets"],             poids: 10 },
+  ],
+  // Utilisé seulement pour l'aperçu hors ligne (sans Supabase)
+  demo: { code: "", validiteMinutes: 10080, rejouerJours: 7 }
+};
+/* ============================ */
+
+const KEY = "roue-chickensquare-v2";
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wheel = $("#wheel"), ctx = wheel.getContext("2d");
+const N = CONFIG.gains.length, SEG = 360 / N;
+const COLORS = [["#E31E24","#fff"],["#231F20","#fff"],["#FFFFFF","#E31E24"],["#231F20","#fff"]];
+let rotation = 0, spinning = false;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+let state = load();   // { phone, spin: {idx,label,at,valid_until,next_at,redeemed_at} }
+
+/* ----- Numéro de téléphone ----- */
+function normPhone(p){
+  let d = String(p||"").replace(/\D/g,"");
+  if(/^33[1-9]\d{8}$/.test(d)) d = "0" + d.slice(2);
+  if(/^0033[1-9]\d{8}$/.test(d)) d = "0" + d.slice(4);
+  return d;
+}
+const validPhone = p => /^0[1-9]\d{8}$/.test(normPhone(p));
+const prettyPhone = p => normPhone(p).replace(/(\d{2})(?=\d)/g,"$1 ");
+const maskPhone = p => { const d = normPhone(p); return d.slice(0,2) + " •• •• " + d.slice(6,8) + " " + d.slice(8); };
+
+/* ----- Serveur (Supabase) ou démo locale ----- */
+const ONLINE = CONFIG.supabaseUrl.startsWith("https://");
+async function rpc(fn, body){
+  const r = await fetch(CONFIG.supabaseUrl.replace(/\/$/,"") + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { apikey: CONFIG.supabaseKey, Authorization: "Bearer " + CONFIG.supabaseKey, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+const demoDb = () => { try { return JSON.parse(localStorage.getItem(KEY+"-demo")) || {}; } catch(e){ return {}; } };
+const demoSave = db => { try { localStorage.setItem(KEY+"-demo", JSON.stringify(db)); } catch(e){} };
+function demoCurrent(phone){
+  const s = demoDb()[phone];
+  return s && Date.now() < Date.parse(s.next_at) ? s : null;
+}
+const API = ONLINE ? {
+  get:    phone        => rpc("roue_get",    { p_shop: CONFIG.shop, p_phone: phone }),
+  spin:   (phone, pin) => rpc("roue_spin",   { p_shop: CONFIG.shop, p_phone: phone, p_pin: pin }),
+  redeem: (phone, pin) => rpc("roue_redeem", { p_shop: CONFIG.shop, p_phone: phone, p_pin: pin }),
+} : {
+  async get(phone){ return { ok: true, spin: demoCurrent(normPhone(phone)) }; },
+  async spin(phone, pin){
+    phone = normPhone(phone);
+    if(pin !== CONFIG.demo.code) return { ok:false, error:"bad_pin" };
+    const cur = demoCurrent(phone); if(cur) return { ok:false, error:"already", spin: cur };
+    const total = CONFIG.gains.reduce((s,g)=>s+g.poids,0);
+    let x = Math.random()*total, idx = 0;
+    for(let i=0;i<N;i++){ x -= CONFIG.gains[i].poids; if(x < 0){ idx = i; break; } }
+    const now = Date.now();
+    const s = { idx, label: CONFIG.gains[idx].nom, at: new Date(now).toISOString(),
+      valid_until: new Date(now + CONFIG.demo.validiteMinutes*60e3).toISOString(),
+      next_at: new Date(now + CONFIG.demo.rejouerJours*864e5).toISOString(), redeemed_at: null };
+    const db = demoDb(); db[phone] = s; demoSave(db);
+    return { ok:true, spin: s };
+  },
+  async redeem(phone, pin){
+    phone = normPhone(phone);
+    if(pin !== CONFIG.demo.code) return { ok:false, error:"bad_pin" };
+    const db = demoDb(), s = db[phone];
+    if(!s) return { ok:false, error:"no_spin" };
+    if(s.redeemed_at) return { ok:false, error:"already_redeemed", spin: s };
+    if(Date.now() > Date.parse(s.valid_until)) return { ok:false, error:"expired", spin: s };
+    s.redeemed_at = new Date().toISOString(); demoSave(db);
+    return { ok:true, spin: s };
+  }
+};
+const ERR = {
+  bad_pin: "Code incorrect, réessaie.",
+  locked: "Trop d'essais. Réessaie dans 15 minutes.",
+  bad_phone: "Numéro de téléphone invalide.",
+  expired: "Ce gain a expiré.",
+  no_spin: "Aucun gain trouvé pour ce numéro.",
+  bad_shop: "Roue introuvable.",
+};
+
+/* ----- Dessin de la roue ----- */
+function drawWheel(){
+  const W = wheel.width, r = W/2;
+  ctx.clearRect(0,0,W,W);
+  CONFIG.gains.forEach((g,i)=>{
+    const a0 = (-90 - SEG/2 + i*SEG) * Math.PI/180, a1 = a0 + SEG*Math.PI/180;
+    const [bg,fg] = COLORS[i % COLORS.length];
+    ctx.beginPath(); ctx.moveTo(r,r); ctx.arc(r,r,r,a0,a1); ctx.closePath();
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = "rgba(35,31,32,.35)"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.translate(r,r); ctx.rotate((a0+a1)/2);
+    ctx.fillStyle = fg; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    let fs = 40; const maxW = r*0.6;
+    ctx.font = `400 ${fs}px "Lilita One", "Arial Black", sans-serif`;
+    const widest = Math.max(...g.lignes.map(t=>ctx.measureText(t.toUpperCase()).width));
+    if(widest > maxW){ fs = Math.floor(fs*maxW/widest); ctx.font = `400 ${fs}px "Lilita One", "Arial Black", sans-serif`; }
+    g.lignes.forEach((t,k)=>{ ctx.fillText(t.toUpperCase(), r-34, (k-(g.lignes.length-1)/2)*fs*1.05); });
+    ctx.restore();
+  });
+}
+function drawBulbs(){
+  const box = $("#bulbs"); box.innerHTML = "";
+  for(let i=0;i<24;i++){
+    const a = i/24*2*Math.PI, b = document.createElement("i");
+    b.className = "bulb" + (i%2 ? " alt" : "");
+    b.style.left = (50 + 47.2*Math.cos(a)) + "%"; b.style.top = (50 + 47.2*Math.sin(a)) + "%";
+    box.appendChild(b);
+  }
+}
+
+const fmt = t => new Date(t).toLocaleString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+/* ----- Animation ----- */
+function animateTo(i){
+  return new Promise(res => {
+    spinning = true; render();
+    $("#wheelBox").classList.add("spinning");
+    const jitter = (Math.random()-.5) * SEG * 0.7;
+    const target = 360 - i*SEG - jitter;              // le gain i s'arrête sous le pointeur
+    const current = ((rotation % 360) + 360) % 360;
+    rotation += 360*7 + ((target - current + 360) % 360);
+    wheel.style.transform = `rotate(${rotation}deg)`;
+    tickLoop();
+    const dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1200 : 6000;
+    setTimeout(()=>{ spinning = false; $("#wheelBox").classList.remove("spinning"); res(); }, dur + 150);
+  });
+}
+function tickLoop(){
+  let last = null; const p = $("#pointer");
+  (function f(){
+    if(!spinning) return;
+    const m = new DOMMatrix(getComputedStyle(wheel).transform);
+    const ang = (Math.atan2(m.b, m.a) * 180/Math.PI + 360) % 360;
+    const seg = Math.floor((ang + SEG/2) / SEG);
+    if(last !== null && seg !== last){ p.classList.remove("tick"); void p.offsetWidth; p.classList.add("tick"); }
+    last = seg; requestAnimationFrame(f);
+  })();
+}
+
+/* ----- Fenêtres ----- */
+const overlay = $("#overlay"), sheet = $("#sheet");
+function openSheet(html){ sheet.innerHTML = html; overlay.hidden = false; const f = sheet.querySelector("input,button,a"); f && f.focus(); }
+function closeSheet(){ overlay.hidden = true; sheet.innerHTML = ""; }
+overlay.addEventListener("click", e => { if(e.target === overlay && !spinning) closeSheet(); });
+
+const G_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+function stepReview(){
+  let reviewed = false;
+  openSheet(`
+    <div class="steps"><span class="on">1 · Avis</span><span>2 · Caissier</span><span>3 · Roue</span></div>
+    <h2>Un avis d'abord !</h2>
+    <div class="field"><label for="phone">Ton numéro de téléphone</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" value="">
+      <small>Il sert à retrouver ton gain, même si tu changes de téléphone.</small></div>
+    <a class="link-btn" id="reviewLink" href="${esc(CONFIG.lienAvis)}" target="_blank" rel="noopener">${G_ICON} Laisser un avis Google</a>
+    <span class="state-pill" id="revState">Pas encore fait</span>
+    <div class="err-msg" id="errMsg"></div>
+    <button class="btn small dark" type="button" id="toCode" disabled>J'ai laissé mon avis</button>
+    <button class="ghost" type="button" id="close1">Fermer</button>`);
+  const upd = () => { $("#toCode").disabled = !(reviewed && validPhone($("#phone").value)); };
+  $("#phone").addEventListener("input", ()=>{ $("#errMsg").textContent = ""; upd(); });
+  $("#reviewLink").addEventListener("click", ()=>{
+    setTimeout(()=>{ reviewed = true; $("#revState").textContent = "Avis laissé ✓"; $("#revState").classList.add("ok"); upd(); }, 400);
+  });
+  $("#toCode").addEventListener("click", async ()=>{
+    const phone = normPhone($("#phone").value), b = $("#toCode");
+    b.disabled = true;
+    try {
+      const r = await API.get(phone);
+      if(r.ok && r.spin){ state.phone = phone; state.spin = r.spin; save(); closeSheet(); render(); alreadyPlayed(); return; }
+      if(!r.ok){ $("#errMsg").textContent = ERR[r.error] || "Erreur, réessaie."; b.disabled = false; return; }
+      keypad("spin", phone);
+    } catch(e){ $("#errMsg").textContent = "Pas de connexion. Réessaie dans un instant."; b.disabled = false; }
+  });
+  $("#close1").addEventListener("click", closeSheet);
+}
+
+function alreadyPlayed(){
+  const s = state.spin;
+  openSheet(`
+    <h2>Tu as déjà joué</h2>
+    <p>Avec le ${esc(maskPhone(state.phone))}, tu as gagné :</p>
+    <div class="prize">${esc(s.label)}</div>
+    <p>Prochain lancer disponible le <strong>${fmt(s.next_at)}</strong>.</p>
+    <button class="btn small" type="button" id="okA">Voir mon gain</button>`);
+  $("#okA").addEventListener("click", closeSheet);
+}
+
+function keypad(mode, phone){
+  const isSpin = mode === "spin";
+  openSheet(`
+    ${isSpin ? '<div class="steps"><span>1 · Avis</span><span class="on">2 · Caissier</span><span>3 · Roue</span></div>' : ''}
+    <h2>${isSpin ? "Montre ton avis" : "Validation caissier"}</h2>
+    <p>${isSpin ? "Montre ton avis Google publié au caissier. Il tape son code pour débloquer ton lancer." : "Caissier : tape ton code pour confirmer la remise du gain. Il ne pourra plus être réutilisé."}</p>
+    <div class="code" id="code">${"<i></i>".repeat(CONFIG.longueurCode)}</div>
+    <div class="err-msg" id="errMsg"></div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" type="button" data-k="${n}">${n}</button>`).join("")}
+      <button class="key" type="button" data-k="C" aria-label="Effacer tout">C</button><button class="key" type="button" data-k="0">0</button><button class="key" type="button" data-k="B" aria-label="Effacer">⌫</button></div>
+    <button class="ghost" type="button" id="cancel">Annuler</button>`);
+  let v = "", busy = false;
+  const boxes = [...sheet.querySelectorAll(".code i")];
+  const paint = () => boxes.forEach((b,k)=>{ b.textContent = v[k] ? "•" : ""; b.classList.toggle("f", !!v[k]); });
+  const fail = msg => { $("#errMsg").textContent = msg; $("#code").classList.add("err"); v = ""; setTimeout(paint,300); busy = false; };
+  sheet.querySelector(".pad").addEventListener("click", async e=>{
+    const k = e.target.closest("[data-k]"); if(!k || busy) return;
+    const d = k.dataset.k;
+    if(d==="B") v = v.slice(0,-1); else if(d==="C") v = ""; else if(v.length < CONFIG.longueurCode) v += d;
+    $("#errMsg").textContent = ""; $("#code").classList.remove("err"); paint();
+    if(v.length < CONFIG.longueurCode) return;
+    busy = true;
+    try {
+      if(isSpin){
+        const r = await API.spin(phone, v);
+        if(!r.ok && r.error === "already"){ state.phone = phone; state.spin = r.spin; save(); closeSheet(); render(); alreadyPlayed(); return; }
+        if(!r.ok) return fail(ERR[r.error] || "Erreur, réessaie.");
+        state.phone = phone; state.spin = r.spin; save();
+        closeSheet();
+        await animateTo(r.spin.idx);
+        confetti(); showWin(); render();
+      } else {
+        const r = await API.redeem(state.phone, v);
+        if(r.spin){ state.spin = r.spin; save(); }
+        if(!r.ok && r.error !== "already_redeemed") return fail(ERR[r.error] || "Erreur, réessaie.");
+        closeSheet(); render();
+      }
+    } catch(err){ fail("Pas de connexion. Réessaie dans un instant."); }
+  });
+  $("#cancel").addEventListener("click", closeSheet);
+}
+
+function showWin(){
+  const s = state.spin;
+  openSheet(`
+    <h2>Félicitations !</h2>
+    <p>Tu as gagné</p>
+    <div class="prize">${esc(s.label)}</div>
+    <span class="ticket-no">${esc(prettyPhone(state.phone))}</span>
+    <p><strong>Garde cet écran</strong> et montre-le au caissier pour récupérer ton gain tout de suite. Ton gain est enregistré avec ton numéro.</p>
+    <div class="rows" style="text-align:left">
+      <div class="row"><span>Gain obtenu le</span><b>${fmt(s.at)}</b></div>
+      <div class="row"><span>Expire le</span><b>${fmt(s.valid_until)}</b></div>
+    </div>
+    <button class="btn small dark" type="button" id="redeemNow">Validation caissier</button>
+    <button class="ghost" type="button" id="okWin">J'ai compris, merci !</button>`);
+  $("#redeemNow").addEventListener("click", ()=>keypad("redeem"));
+  $("#okWin").addEventListener("click", closeSheet);
+}
+
+function findGain(){
+  openSheet(`
+    <h2>Retrouve ton gain</h2>
+    <div class="field"><label for="phone2">Ton numéro de téléphone</label>
+      <input id="phone2" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78"></div>
+    <div class="err-msg" id="errMsg"></div>
+    <button class="btn small dark" type="button" id="findGo">Rechercher</button>
+    <button class="ghost" type="button" id="close2">Fermer</button>`);
+  $("#findGo").addEventListener("click", async ()=>{
+    const phone = normPhone($("#phone2").value);
+    if(!validPhone(phone)) return $("#errMsg").textContent = ERR.bad_phone;
+    try {
+      const r = await API.get(phone);
+      if(!r.ok) return $("#errMsg").textContent = ERR[r.error] || "Erreur, réessaie.";
+      if(!r.spin) return $("#errMsg").textContent = "Aucun gain en cours pour ce numéro.";
+      state.phone = phone; state.spin = r.spin; save(); closeSheet(); render();
+      $("#ticket").scrollIntoView({behavior:"smooth", block:"center"});
+    } catch(e){ $("#errMsg").textContent = "Pas de connexion. Réessaie dans un instant."; }
+  });
+  $("#close2").addEventListener("click", closeSheet);
+}
+
+function render(){
+  const s = state.spin, now = Date.now(), t = $("#ticket"), btn = $("#spinBtn"), hint = $("#cooldownHint");
+  const active = s && now < Date.parse(s.next_at);
+  if(s && !spinning){
+    let st, cls, action = "";
+    if(s.redeemed_at){ st = "Gain récupéré"; cls = "done"; }
+    else if(now > Date.parse(s.valid_until)){ st = "Gain expiré"; cls = ""; }
+    else { st = "Prêt à être récupéré"; cls = "ready"; action = '<button class="btn small dark" type="button" id="redeem">Validation caissier</button>'; }
+    t.innerHTML = `
+      <h2>Ton gain</h2>
+      <div class="prize">${esc(s.label)}</div>
+      <span class="ticket-no">${esc(prettyPhone(state.phone))}</span>
+      <span class="status ${cls}">${st}</span>
+      ${s.redeemed_at ? '<p class="hint" style="text-align:center">Validé par le caissier · Non réutilisable<br>le ' + fmt(s.redeemed_at) + '</p>' : ''}
+      <div class="rows">
+        <div class="row"><span>Gain obtenu le</span><b>${fmt(s.at)}</b></div>
+        <div class="row"><span>Expire le</span><b>${fmt(s.valid_until)}</b></div>
+      </div>
+      ${action}`;
+    t.hidden = false;
+    const r = $("#redeem"); r && r.addEventListener("click", ()=>keypad("redeem"));
+  } else t.hidden = true;
+
+  if(active && !spinning){
+    hint.hidden = false;
+    hint.innerHTML = `Prochain lancer disponible le <span class="next">${fmt(s.next_at)}</span><br>Tu veux rejouer avant ? Laisse un nouvel avis avec un autre compte Google et un autre numéro.`;
+    btn.textContent = "REJOUER AVEC UN NOUVEL AVIS"; btn.style.fontSize = "18px";
+  } else { hint.hidden = true; btn.textContent = "LANCER"; btn.style.fontSize = ""; }
+  btn.disabled = spinning;
+  $("#findBtn").hidden = !!active || spinning;
+}
+
+async function refresh(){
+  if(!state.phone || spinning) return;
+  try {
+    const r = await API.get(state.phone);
+    if(r.ok){ state.spin = r.spin || null; save(); render(); }
+  } catch(e){}
+}
+
+$("#spinBtn").addEventListener("click", ()=>{ if(!spinning) stepReview(); });
+$("#findBtn").addEventListener("click", findGain);
+
+/* ----- Confettis ----- */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("#confetti"), x = c.getContext("2d"); c.hidden = false;
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#E31E24","#231F20","#F6B400","#fff"];
+  const ps = Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1.5+Math.random()*3,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.random()*4|0]}));
+  const end = Date.now()+3500;
+  (function f(){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});
+    if(Date.now()<end) requestAnimationFrame(f); else { x.clearRect(0,0,c.width,c.height); c.hidden = true; }
+  })();
+}
+
+drawBulbs();
+drawWheel();
+if(document.fonts) document.fonts.ready.then(drawWheel);
+render();
+refresh();
+setInterval(()=>{ render(); refresh(); }, 30e3);
+</script>
+
+</body>
+</html>
