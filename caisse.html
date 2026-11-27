@@ -35,6 +35,24 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft
 td.t{font-weight:900;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.wait{background:var(--waitbg);color:var(--wait)}.pill.exp{background:#eee;color:#666}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+@media (max-width:640px){
+  h1{font-size:22px}
+  header img{width:64px}
+  .stat{padding:8px 10px}.stat b{font-size:22px}.stat span{font-size:12px}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+  td{border:0;padding:0;white-space:normal}
+  td.t{font-size:17px}
+  td:nth-child(2){grid-column:1;font-weight:800;color:var(--red)}
+  td:nth-child(3)::before{content:"Gagné le "}
+  td:nth-child(4)::before{content:"Expire le "}
+  td:nth-child(3),td:nth-child(4){grid-column:1;font-size:13px;color:var(--soft)}
+  td:nth-child(5){grid-column:1}
+  td:nth-child(6){grid-column:2;grid-row:1 / span 5;align-self:center}
+  td:nth-child(6):empty{display:none}
+}
 .err{color:var(--red);font-weight:800;min-height:20px;margin:0}
 .muted{color:var(--soft);font-size:14px;margin:0}
 </style>
